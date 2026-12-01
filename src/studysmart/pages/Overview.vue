@@ -61,7 +61,7 @@ const quick = [
       </div>
       <v-spacer />
       <div class="d-flex flex-wrap ga-2">
-        <v-btn v-for="q in quick" :key="q.to" :to="q.to" variant="tonal" color="primary" size="small" class="text-none" :prepend-icon="q.icon">{{ q.label }}</v-btn>
+        <v-btn v-for="q in quick" :key="q.to" :to="q.to" variant="tonal" color="primary" size="default" rounded="lg" class="text-none" :prepend-icon="q.icon">{{ q.label }}</v-btn>
       </div>
     </div>
 
@@ -73,11 +73,11 @@ const quick = [
       <v-row dense>
         <v-col v-for="t in tiles" :key="t.label" cols="12" sm="6" lg="4" xl="2">
           <v-card rounded="xl" variant="outlined" class="pa-4 h-100" :to="t.to" link>
-            <div class="d-flex align-center justify-space-between mb-3">
-              <span class="text-caption text-medium-emphasis">{{ t.label }}</span>
-              <v-avatar :color="t.color" variant="tonal" size="34"><v-icon :icon="t.icon" size="18" /></v-avatar>
+            <div class="d-flex align-start ga-3 mb-3">
+              <span class="text-body-2 text-medium-emphasis flex-grow-1" style="min-width: 0; line-height: 1.35">{{ t.label }}</span>
+              <v-avatar :color="t.color" variant="tonal" size="34" class="flex-shrink-0"><v-icon :icon="t.icon" size="18" /></v-avatar>
             </div>
-            <div class="text-h4 font-weight-bold">{{ t.value }}</div>
+            <div class="ss-stat-value">{{ t.value }}</div>
             <div class="text-caption" :class="t.color === 'error' ? 'text-error' : 'text-medium-emphasis'">{{ t.sub }}</div>
           </v-card>
         </v-col>
@@ -184,8 +184,11 @@ const quick = [
 
           <v-card rounded="xl" variant="outlined" class="pa-5">
             <div class="text-subtitle-1 font-weight-bold mb-2">Recent activity</div>
-            <div v-for="(a, i) in data.recent_activity" :key="i" class="d-flex justify-space-between ga-2 text-body-2 mb-2">
-              <span class="text-truncate">{{ a.actor }} · {{ a.action }}</span>
+            <div v-for="(a, i) in data.recent_activity" :key="i" class="d-flex justify-space-between align-start ga-2 mb-3">
+              <div style="min-width: 0">
+                <div class="text-body-2 font-weight-medium">{{ a.actor }}</div>
+                <div class="text-caption text-medium-emphasis text-truncate">{{ a.action }}</div>
+              </div>
               <span class="text-caption text-medium-emphasis text-no-wrap">{{ when(a.created_at) }}</span>
             </div>
             <div v-if="data.recent_activity.length === 0" class="text-body-2 text-medium-emphasis">Nothing recorded yet.</div>
