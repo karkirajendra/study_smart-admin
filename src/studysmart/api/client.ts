@@ -92,6 +92,6 @@ export const http = {
     studySmartClient.post(url, data) as unknown as Promise<T>,
   put: <T = unknown>(url: string, data?: unknown) =>
     studySmartClient.put(url, data) as unknown as Promise<T>,
-  delete: <T = unknown>(url: string) =>
-    studySmartClient.delete(url) as unknown as Promise<T>,
+  delete: <T = unknown>(url: string, data?: unknown) =>
+    studySmartClient.delete(url, data === undefined ? undefined : { data }) as unknown as Promise<T>,
 }

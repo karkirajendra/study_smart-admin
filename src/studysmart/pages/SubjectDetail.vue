@@ -3,6 +3,9 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { studySmartAdminApi } from '../api/studySmartAdminApi'
 import { errorMessage } from '../api/client'
 import type { Subject, Topic } from '../api/types'
+import { useFeedback } from '../composables/useFeedback'
+
+const { confirm } = useFeedback()
 
 const props = defineProps<{ id: string }>()
 const subjectId = computed(() => Number(props.id))
@@ -85,7 +88,7 @@ const save = async () => {
 }
 
 const remove = async (t: Topic) => {
-  if (!window.confirm(`Delete or archive "${t.title}"?`)) return
+  if (!(await confirm({ title: `Delete or archive "${t.title}"?`, confirmText: 'Continue' }))) return
   try {
     error.value = (await studySmartAdminApi.deleteTopic(t.id)).message
     await load()

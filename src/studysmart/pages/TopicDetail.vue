@@ -3,6 +3,9 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { studySmartAdminApi } from '../api/studySmartAdminApi'
 import { errorMessage } from '../api/client'
 import type { Flashcard, Question, Resource, TopicDetail } from '../api/types'
+import { useFeedback } from '../composables/useFeedback'
+
+const { confirm } = useFeedback()
 
 const props = defineProps<{ id: string }>()
 const topicId = computed(() => Number(props.id))
@@ -100,7 +103,7 @@ const saveQuestion = async () => {
 }
 
 const removeQuestion = async (q: Question) => {
-  if (!window.confirm('Delete this question? Questions students have answered are archived instead.')) return
+  if (!(await confirm({ title: 'Delete this question? Questions students have answered are archived instead.', confirmText: 'Continue' }))) return
   notice.value = (await studySmartAdminApi.deleteQuestion(q.id)).message
   await load()
 }
@@ -130,7 +133,7 @@ const saveResource = async () => {
 }
 
 const removeResource = async (r: Resource) => {
-  if (!window.confirm(`Delete resource "${r.title}"?`)) return
+  if (!(await confirm({ title: `Delete resource "${r.title}"?`, confirmText: 'Delete' }))) return
   await studySmartAdminApi.deleteResource(r.id)
   await load()
 }
@@ -158,7 +161,7 @@ const saveCard = async () => {
 }
 
 const removeCard = async (c: Flashcard) => {
-  if (!window.confirm('Delete this flashcard?')) return
+  if (!(await confirm({ title: 'Delete this flashcard?', confirmText: 'Delete' }))) return
   await studySmartAdminApi.deleteFlashcard(c.id)
   await load()
 }

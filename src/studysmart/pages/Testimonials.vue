@@ -3,6 +3,9 @@ import { onMounted, reactive, ref } from 'vue'
 import { studySmartAdminApi } from '../api/studySmartAdminApi'
 import { errorMessage } from '../api/client'
 import type { TestimonialRow } from '../api/types'
+import { useFeedback } from '../composables/useFeedback'
+
+const { confirm } = useFeedback()
 
 const rows = ref<TestimonialRow[]>([])
 const error = ref('')
@@ -45,7 +48,7 @@ const save = async () => {
 }
 
 const remove = async (t: TestimonialRow) => {
-  if (!window.confirm(`Delete the testimonial from ${t.name}?`)) return
+  if (!(await confirm({ title: `Delete the testimonial from ${t.name}?`, confirmText: 'Delete' }))) return
   notice.value = (await studySmartAdminApi.deleteTestimonial(t.id)).message
   await load()
 }

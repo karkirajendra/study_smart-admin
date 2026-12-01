@@ -3,6 +3,9 @@ import { onMounted, reactive, ref } from 'vue'
 import { studySmartAdminApi } from '../api/studySmartAdminApi'
 import { errorMessage } from '../api/client'
 import type { CmsPageRow } from '../api/types'
+import { useFeedback } from '../composables/useFeedback'
+
+const { confirm } = useFeedback()
 
 const pages = ref<CmsPageRow[]>([])
 const error = ref('')
@@ -47,7 +50,7 @@ const save = async () => {
 }
 
 const remove = async (p: CmsPageRow) => {
-  if (!window.confirm(`Delete "${p.title}"?`)) return
+  if (!(await confirm({ title: `Delete "${p.title}"?`, confirmText: 'Delete' }))) return
   await studySmartAdminApi.deleteCmsPage(p.id)
   await load()
 }

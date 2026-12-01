@@ -3,6 +3,9 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { studySmartAdminApi } from '../api/studySmartAdminApi'
 import { errorMessage } from '../api/client'
 import type { FaqCategoryRow, FaqRow } from '../api/types'
+import { useFeedback } from '../composables/useFeedback'
+
+const { confirm } = useFeedback()
 
 const categories = ref<FaqCategoryRow[]>([])
 const faqs = ref<FaqRow[]>([])
@@ -48,7 +51,7 @@ const openCategory = (c?: FaqCategoryRow) => {
 }
 const saveCategory = () => run(() => studySmartAdminApi.saveFaqCategory(catForm.id, { name: catForm.name, position: Number(catForm.position), is_active: catForm.is_active }), 'Category saved.', () => (catDialog.value = false))
 const removeCategory = async (c: FaqCategoryRow) => {
-  if (!window.confirm(`Delete category "${c.name}"? Its FAQs are kept.`)) return
+  if (!(await confirm({ title: `Delete category "${c.name}"? Its FAQs are kept.`, confirmText: 'Delete' }))) return
   await run(() => studySmartAdminApi.deleteFaqCategory(c.id), 'Category deleted.')
 }
 
@@ -63,7 +66,7 @@ const saveFaq = () => run(() => studySmartAdminApi.saveFaq(faqForm.id, {
   answer: faqForm.answer || null, tags: faqForm.tags || null, position: Number(faqForm.position), is_active: faqForm.is_active,
 }), 'FAQ saved.', () => (faqDialog.value = false))
 const removeFaq = async (f: FaqRow) => {
-  if (!window.confirm(`Delete "${f.question}"?`)) return
+  if (!(await confirm({ title: `Delete "${f.question}"?`, confirmText: 'Delete' }))) return
   await run(() => studySmartAdminApi.deleteFaq(f.id), 'FAQ deleted.')
 }
 

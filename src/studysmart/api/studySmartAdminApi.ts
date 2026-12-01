@@ -1,6 +1,17 @@
 import { http, studySmartClient, type StudySmartUser } from './client'
+
+export type LoginResult =
+  | { token: string; user: StudySmartUser; two_factor?: never; challenge?: never }
+  | { two_factor: true; challenge: string; token?: never; user?: never }
 import type {
+  ActivityRow,
+  CmsRecordRow,
+  CmsTypeDef,
+  DeviceRow,
   EvaluationResults,
+  InboundRow,
+  MfaSetup,
+  ProfileUser,
   AuditRow,
   Paged,
   RoleRow,
@@ -29,7 +40,9 @@ import type {
 export const studySmartAdminApi = {
   // Auth
   login: (email: string, password: string) =>
-    http.post<{ token: string; user: StudySmartUser }>('/auth/login', { email, password }),
+    http.post<LoginResult>('/auth/login', { email, password }),
+  twoFactorLogin: (challenge: string, payload: { code?: string; recovery_code?: string }) =>
+    http.post<{ token: string; user: StudySmartUser }>('/auth/two-factor', { challenge, ...payload }),
   logout: () => http.post('/auth/logout'),
 
   overview: () => http.get<{ data: Overview }>('/admin/overview'),
@@ -135,6 +148,43 @@ export const studySmartAdminApi = {
   createCmsPage: (payload: Partial<CmsPageRow>) => http.post<{ data: CmsPageRow }>('/admin/cms-pages', payload),
   updateCmsPage: (id: number, payload: Partial<CmsPageRow>) => http.put<{ data: CmsPageRow }>(`/admin/cms-pages/${id}`, payload),
   deleteCmsPage: (id: number) => http.delete<{ message: string }>(`/admin/cms-pages/${id}`),
+
+  // Generic CMS (blogs, news, notices, downloads, media, galleries, sliders, popups, menus, team, services,
+  // certifications, vacancies), defined by the server in config/studysmart_cms.php
+  contentTypes: () => http.get<{ data: CmsTypeDef[] }>('/admin/content-types'),
+  contentRecords: (type: string) => http.get<{ data: CmsRecordRow[] }>(`/admin/content/${type}`),
+  createContentRecord: (type: string, payload: Record<string, unknown>) =>
+    http.post<{ data: CmsRecordRow }>(`/admin/content/${type}`, payload),
+  updateContentRecord: (id: number, payload: Record<string, unknown>) =>
+    http.put<{ data: CmsRecordRow }>(`/admin/content-records/${id}`, payload),
+  deleteContentRecord: (id: number) => http.delete<{ message: string }>(`/admin/content-records/${id}`),
+  uploadFile: (file: File, kind: 'image' | 'file' = 'file') => {
+    const form = new FormData()
+    form.append('file', file)
+    form.append('kind', kind)
+
+    return studySmartClient.post('/admin/content/upload', form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }) as unknown as Promise<{ url: string; path: string; kind: string }>
+  },
+
+  // Inbox
+  messages: (params: { kind?: string; status?: string; page?: number } = {}) =>
+    http.get<{ data: { data: InboundRow[]; current_page: number; last_page: number; total: number }; counts: Record<string, number> }>('/admin/messages', { params }),
+  updateMessage: (id: number, payload: { status?: string; admin_note?: string | null }) =>
+    http.put<{ data: InboundRow }>(`/admin/messages/${id}`, payload),
+  deleteMessage: (id: number) => http.delete<{ message: string }>(`/admin/messages/${id}`),
+
+  // Own profile, password, two-factor, devices and activity
+  profile: () => http.get<{ user: ProfileUser; mfa: { enabled: boolean }; devices: DeviceRow[]; activity: ActivityRow[] }>('/profile'),
+  updateProfile: (payload: { name: string; email: string }) => http.put<{ user: ProfileUser; message: string }>('/profile', payload),
+  changePassword: (payload: { current_password: string; password: string; password_confirmation: string }) =>
+    http.put<{ message: string }>('/profile/password', payload),
+  revokeDevice: (id: number) => http.delete<{ message: string }>(`/profile/devices/${id}`),
+  mfaBegin: () => http.post<{ setup: MfaSetup }>('/profile/mfa/begin'),
+  mfaConfirm: (code: string) => http.post<{ recovery_codes: string[]; mfa: { enabled: boolean } }>('/profile/mfa/confirm', { code }),
+  mfaRecoveryCodes: (password: string) => http.post<{ recovery_codes: string[] }>('/profile/mfa/recovery-codes', { password }),
+  mfaDisable: (password: string) => http.delete<{ message: string; mfa: { enabled: boolean } }>('/profile/mfa', { password }),
 
   // Students
   students: (page = 1) => http.get<Paginated<StudentRow>>('/admin/students', { params: { page } }),

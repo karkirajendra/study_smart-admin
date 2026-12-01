@@ -153,3 +153,86 @@ export interface EvaluationResults {
   retrieval: { queries: number; resources: number; precision_at_5: { keyword_overlap: number; tfidf_cosine: number }; coverage: { keyword_overlap: number; tfidf_cosine: number } }
   horizon: { tuning_missed_by_horizon: Record<string, number>; chosen_horizon: number; default_horizon: number; held_out: { default_edf: { missed_tasks: number; late_minutes: number }; chosen_edf: { missed_tasks: number; late_minutes: number }; fifo: { missed_tasks: number; late_minutes: number }; tasks: number; profiles: number } }
 }
+
+export interface CmsField {
+  key: string
+  label: string
+  type: 'text' | 'textarea' | 'url' | 'image' | 'file' | 'number' | 'bool' | 'date' | 'datetime' | 'select'
+  required?: boolean
+  options?: string[]
+}
+
+export interface CmsTypeDef {
+  key: string
+  label: string
+  group: string
+  slugged: boolean
+  public: { path: string; detail: boolean } | null
+  fields: CmsField[]
+  count: number
+}
+
+export interface CmsRecordRow {
+  id: number
+  type: string
+  title: string
+  slug: string | null
+  summary: string | null
+  body: string | null
+  image_url: string | null
+  file_url: string | null
+  url: string | null
+  data: Record<string, unknown> | null
+  position: number
+  is_published: boolean
+  published_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface InboundRow {
+  id: number
+  kind: 'enquiry' | 'career_application'
+  reference: string | null
+  name: string
+  email: string
+  phone: string | null
+  subject: string | null
+  message: string
+  attachment_url: string | null
+  status: 'new' | 'read' | 'replied' | 'archived'
+  admin_note: string | null
+  created_at: string
+}
+
+export interface ProfileUser {
+  id: number
+  name: string
+  email: string
+  role: string
+  email_verified: boolean
+  can_manage_content: boolean
+  permissions: string[]
+}
+
+export interface DeviceRow {
+  id: number
+  name: string
+  last_used_at: string | null
+  created_at: string | null
+  current: boolean
+}
+
+export interface ActivityRow {
+  id: number
+  action: string
+  subject_type: string | null
+  ip: string | null
+  created_at: string | null
+}
+
+export interface MfaSetup {
+  secret: string
+  otpauth_uri: string
+  qr_svg: string
+}

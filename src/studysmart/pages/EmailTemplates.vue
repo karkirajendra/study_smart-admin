@@ -3,6 +3,9 @@ import { onMounted, reactive, ref } from 'vue'
 import { studySmartAdminApi } from '../api/studySmartAdminApi'
 import { errorMessage } from '../api/client'
 import type { EmailTemplateRow } from '../api/types'
+import { useFeedback } from '../composables/useFeedback'
+
+const { confirm } = useFeedback()
 
 const rows = ref<EmailTemplateRow[]>([])
 const error = ref('')
@@ -42,7 +45,7 @@ const save = async () => {
 }
 
 const reset = async (row: EmailTemplateRow) => {
-  if (!window.confirm(`Restore the built-in wording for "${row.name}"?`)) return
+  if (!(await confirm({ title: `Restore the built-in wording for "${row.name}"?`, confirmText: 'Restore' }))) return
   notice.value = (await studySmartAdminApi.resetEmailTemplate(row.key)).message
   await load()
 }

@@ -3,6 +3,9 @@ import { onMounted, reactive, ref } from 'vue'
 import { studySmartAdminApi } from '../api/studySmartAdminApi'
 import { errorMessage } from '../api/client'
 import type { Subject } from '../api/types'
+import { useFeedback } from '../composables/useFeedback'
+
+const { confirm } = useFeedback()
 
 const subjects = ref<Subject[]>([])
 const loading = ref(false)
@@ -58,7 +61,7 @@ const save = async () => {
 }
 
 const remove = async (s: Subject) => {
-  if (!window.confirm(`Delete or archive "${s.name}"? Subjects with student history are archived instead.`)) return
+  if (!(await confirm({ title: `Delete or archive "${s.name}"? Subjects with student history are archived instead.`, confirmText: 'Continue' }))) return
   try {
     const res = await studySmartAdminApi.deleteSubject(s.id)
     error.value = res.message
