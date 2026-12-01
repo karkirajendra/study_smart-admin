@@ -127,7 +127,7 @@ export interface TestimonialRow {
   rating: number; position: number; is_active: boolean
 }
 
-export interface SiteSettingRow { id: number; key: string; group: string; value: string | null; type: 'text' | 'textarea' | 'list'; label: string }
+export interface SiteSettingRow { id: number; key: string; group: string; value: string | null; type: 'text' | 'textarea' | 'list' | 'url' | 'email' | 'color' | 'image' | 'bool'; label: string; help: string | null }
 
 export interface MailLogRow {
   id: number; template_key: string; recipient: string; subject: string | null
@@ -235,4 +235,19 @@ export interface MfaSetup {
   secret: string
   otpauth_uri: string
   qr_svg: string
+}
+
+export interface AdminDashboard {
+  activity: { date: string; completed: number; signups: number }[]
+  students_new_7d: number
+  students_active_7d: number
+  messages_new: number
+  applications_new: number
+  mail: { sent_7d: number; failed_7d: number; queued: number }
+  content: { blog_posts: number; news: number; downloads: number; vacancies: number; topics: number; subjects_published: number }
+  recent_students: { id: number; name: string; email: string; created_at: string | null }[]
+  recent_messages: { id: number; kind: 'enquiry' | 'career_application'; name: string; subject: string | null; status: string; created_at: string }[]
+  mail_failures: { id: number; template_key: string; recipient: string; error: string | null; created_at: string }[]
+  recent_activity: { action: string; actor: string; created_at: string | null }[]
+  checklist: { key: string; label: string; done: boolean; hint: string }[]
 }

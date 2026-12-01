@@ -4,6 +4,7 @@ export type LoginResult =
   | { token: string; user: StudySmartUser; two_factor?: never; challenge?: never }
   | { two_factor: true; challenge: string; token?: never; user?: never }
 import type {
+  AdminDashboard,
   ActivityRow,
   CmsRecordRow,
   CmsTypeDef,
@@ -45,7 +46,7 @@ export const studySmartAdminApi = {
     http.post<{ token: string; user: StudySmartUser }>('/auth/two-factor', { challenge, ...payload }),
   logout: () => http.post('/auth/logout'),
 
-  overview: () => http.get<{ data: Overview }>('/admin/overview'),
+  overview: () => http.get<{ data: Overview & AdminDashboard }>('/admin/overview'),
 
   // Subjects
   subjects: () => http.get<{ data: Subject[] }>('/admin/subjects'),
@@ -185,6 +186,10 @@ export const studySmartAdminApi = {
   mfaConfirm: (code: string) => http.post<{ recovery_codes: string[]; mfa: { enabled: boolean } }>('/profile/mfa/confirm', { code }),
   mfaRecoveryCodes: (password: string) => http.post<{ recovery_codes: string[] }>('/profile/mfa/recovery-codes', { password }),
   mfaDisable: (password: string) => http.delete<{ message: string; mfa: { enabled: boolean } }>('/profile/mfa', { password }),
+
+  // Support sign-in: a short signed link that opens the student app as that student
+  studentSignInLink: (id: number) =>
+    http.post<{ url: string; expires_in_minutes: number }>(`/admin/students/${id}/sign-in-link`),
 
   // Students
   students: (page = 1) => http.get<Paginated<StudentRow>>('/admin/students', { params: { page } }),
