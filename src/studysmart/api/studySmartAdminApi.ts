@@ -103,6 +103,12 @@ export const studySmartAdminApi = {
   evaluationReport: (name: string) => http.get<{ name: string; results: EvaluationResults }>(`/admin/evaluation/reports/${name}`),
   runEvaluation: () => http.post<{ message: string }>('/admin/evaluation/runs'),
 
+  // Relevance judging (content managers)
+  relevanceQueue: () => http.get<{ data: { query_key: string; query_text: string; topic_id: number; resource: { id: number; title: string; description: string | null; tags: string | null; type: string } }[] }>('/admin/relevance/queue'),
+  judge: (item: { query_key: string; query_text: string }, resourceId: number, relevance: 0 | 1 | 2) =>
+    http.post('/admin/relevance/judgements', { query_key: item.query_key, query_text: item.query_text, resource_id: resourceId, relevance }),
+  relevanceSummary: () => http.get<{ data: { queries: number; scored_queries: number; judgements: number; precision_at_5: { keyword_overlap: number | null; tfidf_cosine: number | null } } }>('/admin/relevance/summary'),
+
   // Mail log (administrators)
   mailLogs: (status?: string) => http.get<{ data: MailLogRow[] }>(`/admin/mail-logs${status ? `?status=${status}` : ''}`),
 

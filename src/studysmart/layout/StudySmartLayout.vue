@@ -19,6 +19,7 @@ const items: { title: string; to: string; icon: string; permission?: string }[] 
   { title: 'Email templates', to: '/studysmart/emails', icon: 'ri-mail-line' },
   { title: 'CMS pages', to: '/studysmart/cms', icon: 'ri-article-line' },
   { title: 'Site settings', to: '/studysmart/settings', icon: 'ri-settings-4-line' },
+  { title: 'Relevance judging', to: '/studysmart/relevance', icon: 'ri-scales-3-line', permission: 'studysmart.content.manage' },
   { title: 'Mail log', to: '/studysmart/mail-log', icon: 'ri-mail-send-line' },
   { title: 'Evaluation', to: '/studysmart/evaluation', icon: 'ri-flask-line', permission: 'studysmart.settings.manage' },
   { title: 'FAQs', to: '/studysmart/faqs', icon: 'ri-question-answer-line' },
