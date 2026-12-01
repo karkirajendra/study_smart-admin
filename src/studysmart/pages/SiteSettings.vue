@@ -18,7 +18,7 @@ const section = ref('general')
 
 const sections: Record<string, { title: string; icon: string; hint: string }> = {
   general: { title: 'General', icon: 'ri-global-line', hint: 'The name people see, and whether the site is open.' },
-  branding: { title: 'Logo & colours', icon: 'ri-palette-line', hint: 'Logos, favicon and the colours used across the site and emails.' },
+  branding: { title: 'Branding', icon: 'ri-palette-line', hint: 'Logos, favicon and the colours used across the site and emails.' },
   landing: { title: 'Home page', icon: 'ri-home-smile-line', hint: 'Headline, features, steps and what appears on the landing page.' },
   contact: { title: 'Contact details', icon: 'ri-phone-line', hint: 'Shown in the footer and on the contact page.' },
   social: { title: 'Social links', icon: 'ri-share-line', hint: 'Leave a link empty to hide that icon.' },
@@ -104,15 +104,16 @@ onMounted(load)
 
 <template>
   <div>
-    <div class="d-flex flex-wrap align-center ga-3 mb-6">
-      <div>
-        <h1 class="text-h5 font-weight-bold">Site settings</h1>
+    <div class="page-head">
+      <div class="page-head__text">
+        <h1 class="text-h5 font-weight-bold mb-1">Site settings</h1>
         <p class="text-body-2 text-medium-emphasis mb-0">Everything the public site and the emails show about your organisation. Changes apply straight away.</p>
       </div>
-      <v-spacer />
-      <v-chip v-if="dirty" color="warning" variant="tonal" prepend-icon="ri-edit-line">Unsaved changes</v-chip>
-      <v-btn variant="text" :disabled="!dirty || saving" class="text-none" @click="discard">Discard</v-btn>
-      <v-btn color="primary" :loading="saving" :disabled="!dirty" prepend-icon="ri-save-3-line" class="text-none" @click="save">Save changes</v-btn>
+      <div class="page-head__actions">
+        <v-chip v-if="dirty" color="warning" variant="tonal" prepend-icon="ri-edit-line" size="small">Unsaved changes</v-chip>
+        <v-btn variant="text" :disabled="!dirty || saving" class="text-none" @click="discard">Discard</v-btn>
+        <v-btn color="primary" :loading="saving" :disabled="!dirty" prepend-icon="ri-save-3-line" class="text-none" @click="save">Save changes</v-btn>
+      </div>
     </div>
 
     <v-alert v-if="error" type="error" variant="tonal" class="mb-4" closable @click:close="error = ''">{{ error }}</v-alert>
@@ -209,7 +210,7 @@ onMounted(load)
           </v-row>
         </v-card>
 
-        <div class="d-flex justify-end ga-2 mt-4">
+        <div class="page-head__actions justify-end mt-6">
           <v-btn variant="text" :disabled="!dirty || saving" class="text-none" @click="discard">Discard</v-btn>
           <v-btn color="primary" :loading="saving" :disabled="!dirty" class="text-none" @click="save">Save changes</v-btn>
         </div>
