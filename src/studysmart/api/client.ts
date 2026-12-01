@@ -12,6 +12,7 @@ export interface StudySmartUser {
   email: string
   role: string
   can_manage_content: boolean
+  permissions?: string[]
 }
 
 export const studySmartSession = {

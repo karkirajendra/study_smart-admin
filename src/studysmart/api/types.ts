@@ -133,3 +133,15 @@ export interface MailLogRow {
   id: number; template_key: string; recipient: string; subject: string | null
   status: 'queued' | 'sent' | 'failed'; attempts: number; error: string | null; sent_at: string | null; created_at: string
 }
+
+export interface StaffUserRow {
+  id: number; name: string; email: string; role: string; email_verified_at: string | null
+  two_factor_confirmed_at: string | null; last_login_at: string | null; created_at: string
+}
+export interface RoleRow { key: string; name: string; permissions: { key: string; description: string }[] }
+export interface AuditRow {
+  id: number; action: string; subject_type: string | null; subject_key: string | null
+  changes: Record<string, [unknown, unknown]> | null; ip: string | null; created_at: string
+  actor: { id: number; name: string; email: string } | null
+}
+export interface Paged<T> { data: T[]; current_page: number; last_page: number; total: number }

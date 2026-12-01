@@ -9,11 +9,13 @@ const route = useRoute()
 const drawer = ref(true)
 const user = computed(() => studySmartSession.getUser())
 
-const items = [
+const items: { title: string; to: string; icon: string; permission?: string }[] = [
   { title: 'Overview', to: '/studysmart', icon: 'ri-dashboard-line' },
   { title: 'Subjects', to: '/studysmart/subjects', icon: 'ri-book-open-line' },
-  { title: 'Algorithm configuration', to: '/studysmart/algorithm', icon: 'ri-settings-3-line' },
-  { title: 'Students', to: '/studysmart/students', icon: 'ri-group-line' },
+  { title: 'Algorithm configuration', to: '/studysmart/algorithm', icon: 'ri-settings-3-line', permission: 'studysmart.settings.manage' },
+  { title: 'Students', to: '/studysmart/students', icon: 'ri-group-line', permission: 'studysmart.users.manage' },
+  { title: 'Staff and roles', to: '/studysmart/staff', icon: 'ri-team-line', permission: 'studysmart.users.manage' },
+  { title: 'Audit log', to: '/studysmart/audit', icon: 'ri-history-line', permission: 'studysmart.audit.view' },
   { title: 'Email templates', to: '/studysmart/emails', icon: 'ri-mail-line' },
   { title: 'CMS pages', to: '/studysmart/cms', icon: 'ri-article-line' },
   { title: 'Site settings', to: '/studysmart/settings', icon: 'ri-settings-4-line' },
@@ -21,6 +23,9 @@ const items = [
   { title: 'FAQs', to: '/studysmart/faqs', icon: 'ri-question-answer-line' },
   { title: 'Testimonials', to: '/studysmart/testimonials', icon: 'ri-chat-quote-line' },
 ]
+
+const can = (permission?: string) => !permission || (user.value?.permissions ?? []).includes(permission)
+const visibleItems = computed(() => items.filter(i => can(i.permission)))
 
 const pageTitle = computed(() => (route.meta.title as string) || 'StudySmart')
 
@@ -48,7 +53,7 @@ const logout = async () => {
     <v-navigation-drawer v-model="drawer">
       <v-list nav density="comfortable">
         <v-list-item
-          v-for="item in items"
+          v-for="item in visibleItems"
           :key="item.to"
           :to="item.to"
           :prepend-icon="item.icon"

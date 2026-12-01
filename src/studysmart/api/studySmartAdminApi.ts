@@ -1,5 +1,9 @@
 import { http, studySmartClient, type StudySmartUser } from './client'
 import type {
+  AuditRow,
+  Paged,
+  RoleRow,
+  StaffUserRow,
   MailLogRow,
   SiteSettingRow,
   FaqCategoryRow,
@@ -81,6 +85,17 @@ export const studySmartAdminApi = {
   saveEmailTemplate: (key: string, payload: { subject: string; body: string; is_active: boolean }) =>
     http.put<{ data: unknown }>(`/admin/email-templates/${key}`, payload),
   resetEmailTemplate: (key: string) => http.delete<{ message: string }>(`/admin/email-templates/${key}`),
+
+  // Staff, roles and audit (administrators)
+  staffUsers: (params: { role?: string; q?: string; page?: number } = {}) =>
+    http.get<Paged<StaffUserRow>>('/admin/staff/users', { params }),
+  inviteStaff: (payload: { name: string; email: string; role: string }) =>
+    http.post<{ data: StaffUserRow }>('/admin/staff/users', payload),
+  changeRole: (id: number, role: string) => http.put<{ data: StaffUserRow }>(`/admin/staff/users/${id}/role`, { role }),
+  unlockUser: (id: number) => http.post<{ data: { unlocked: boolean; was_locked: boolean } }>(`/admin/staff/users/${id}/unlock`),
+  roles: () => http.get<{ data: RoleRow[] }>('/admin/staff/roles'),
+  auditLogs: (params: Record<string, string | undefined> & { page?: number } = {}) =>
+    http.get<Paged<AuditRow>>('/admin/staff/audit-logs', { params }),
 
   // Mail log (administrators)
   mailLogs: (status?: string) => http.get<{ data: MailLogRow[] }>(`/admin/mail-logs${status ? `?status=${status}` : ''}`),
