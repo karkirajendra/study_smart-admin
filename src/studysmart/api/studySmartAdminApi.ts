@@ -1,5 +1,6 @@
 import { http, studySmartClient, type StudySmartUser } from './client'
 import type {
+  EvaluationResults,
   AuditRow,
   Paged,
   RoleRow,
@@ -96,6 +97,11 @@ export const studySmartAdminApi = {
   roles: () => http.get<{ data: RoleRow[] }>('/admin/staff/roles'),
   auditLogs: (params: Record<string, string | undefined> & { page?: number } = {}) =>
     http.get<Paged<AuditRow>>('/admin/staff/audit-logs', { params }),
+
+  // Evaluation reports (administrators)
+  evaluationReports: () => http.get<{ data: { name: string; created_at: string }[] }>('/admin/evaluation/reports'),
+  evaluationReport: (name: string) => http.get<{ name: string; results: EvaluationResults }>(`/admin/evaluation/reports/${name}`),
+  runEvaluation: () => http.post<{ message: string }>('/admin/evaluation/runs'),
 
   // Mail log (administrators)
   mailLogs: (status?: string) => http.get<{ data: MailLogRow[] }>(`/admin/mail-logs${status ? `?status=${status}` : ''}`),

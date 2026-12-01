@@ -20,6 +20,7 @@ const items: { title: string; to: string; icon: string; permission?: string }[] 
   { title: 'CMS pages', to: '/studysmart/cms', icon: 'ri-article-line' },
   { title: 'Site settings', to: '/studysmart/settings', icon: 'ri-settings-4-line' },
   { title: 'Mail log', to: '/studysmart/mail-log', icon: 'ri-mail-send-line' },
+  { title: 'Evaluation', to: '/studysmart/evaluation', icon: 'ri-flask-line', permission: 'studysmart.settings.manage' },
   { title: 'FAQs', to: '/studysmart/faqs', icon: 'ri-question-answer-line' },
   { title: 'Testimonials', to: '/studysmart/testimonials', icon: 'ri-chat-quote-line' },
 ]

@@ -35,6 +35,7 @@ export const studySmartRoutes: RouteRecordRaw[] = [
       { path: 'cms', name: 'studysmart-cms', component: () => import('./pages/CmsPages.vue'), meta: { title: 'CMS pages' } },
       { path: 'staff', name: 'studysmart-staff', component: () => import('./pages/Staff.vue'), meta: { title: 'Staff and roles', permission: 'studysmart.users.manage' } },
       { path: 'audit', name: 'studysmart-audit', component: () => import('./pages/AuditLog.vue'), meta: { title: 'Audit log', permission: 'studysmart.audit.view' } },
+      { path: 'evaluation', name: 'studysmart-evaluation', component: () => import('./pages/Evaluation.vue'), meta: { title: 'Evaluation', permission: 'studysmart.settings.manage' } },
       { path: 'mail-log', name: 'studysmart-mail-log', component: () => import('./pages/MailLogs.vue'), meta: { title: 'Mail log' } },
       { path: 'settings', name: 'studysmart-settings', component: () => import('./pages/SiteSettings.vue'), meta: { title: 'Site settings' } },
       { path: 'faqs', name: 'studysmart-faqs', component: () => import('./pages/Faqs.vue'), meta: { title: 'FAQs' } },

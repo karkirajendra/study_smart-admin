@@ -145,3 +145,11 @@ export interface AuditRow {
   actor: { id: number; name: string; email: string } | null
 }
 export interface Paged<T> { data: T[]; current_page: number; last_page: number; total: number }
+
+export interface EvaluationResults {
+  knapsack: { instances: number; dp_matches_brute_force: number; greedy_below_optimum_percent: number; greedy_mean_percent_of_optimum: number; large_instance_ms: { dp: number; greedy: number } }
+  deadlines: { profiles: number; tasks: number; edf: { missed_tasks: number; late_minutes: number }; fifo: { missed_tasks: number; late_minutes: number }; edf_fill?: { missed_tasks: number; late_minutes: number } }
+  mastery: { students: number; predictions: number; mae: { ewma: number; cumulative_mean: number; last_score: number } }
+  retrieval: { queries: number; resources: number; precision_at_5: { keyword_overlap: number; tfidf_cosine: number }; coverage: { keyword_overlap: number; tfidf_cosine: number } }
+  horizon: { tuning_missed_by_horizon: Record<string, number>; chosen_horizon: number; default_horizon: number; held_out: { default_edf: { missed_tasks: number; late_minutes: number }; chosen_edf: { missed_tasks: number; late_minutes: number }; fifo: { missed_tasks: number; late_minutes: number }; tasks: number; profiles: number } }
+}
