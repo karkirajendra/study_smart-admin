@@ -9,7 +9,7 @@ const data = ref<(AdminDashboard & { subjects: number; topics: number; students:
 const error = ref('')
 const loading = ref(true)
 const user = studySmartSession.getUser()
-const firstName = (user?.name ?? 'there').split(' ')[0]
+const firstName = user?.name ?? 'there'
 const hello = (() => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening' })()
 
 onMounted(async () => {

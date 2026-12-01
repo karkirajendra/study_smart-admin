@@ -1,0 +1,118 @@
+/*
+  StudySmart design system (shared by the student app and the public site).
+  Body text: Inter. Headings and display text: Poppins. Icons keep their own icon font.
+*/
+:root {
+  --ss-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --ss-font-display: "Poppins", "Inter", system-ui, sans-serif;
+  --ss-radius: 16px;
+  --ss-shadow-sm: 0 1px 2px rgb(15 23 42 / 4%);
+  --ss-shadow-md: 0 1px 2px rgb(15 23 42 / 4%), 0 8px 24px rgb(15 23 42 / 6%);
+  --ss-shadow-lg: 0 2px 4px rgb(15 23 42 / 4%), 0 18px 40px rgb(15 23 42 / 10%);
+}
+
+/* One body font everywhere (icons are left alone, so they keep their glyphs). */
+#app *:not(i):not(.v-icon) {
+  font-family: var(--ss-font-body);
+}
+body {
+  font-family: var(--ss-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Headings and display text use the display face. */
+#app h1,
+#app h2,
+#app h3,
+#app h4,
+#app h5,
+#app h6,
+#app .text-h1,
+#app .text-h2,
+#app .text-h3,
+#app .text-h4,
+#app .text-h5,
+#app .text-h6,
+#app .text-subtitle-1,
+#app .v-card-title,
+#app .v-toolbar-title,
+#app .v-app-bar-title,
+#app .v-list-subheader {
+  font-family: var(--ss-font-display) !important;
+  letter-spacing: -0.01em;
+}
+#app h1, #app .text-h4, #app .text-h5 {
+  font-weight: 700;
+}
+#app .text-overline {
+  font-family: var(--ss-font-body) !important;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgb(var(--v-theme-on-surface), 0.6);
+}
+
+/* Buttons: sentence case, medium weight. */
+.v-btn {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Cards: softer corners and layered shadows instead of hard borders. */
+.v-card {
+  border-radius: var(--ss-radius);
+}
+.v-card:not(.v-card--variant-outlined):not(.v-card--variant-tonal):not(.v-card--variant-plain) {
+  box-shadow: var(--ss-shadow-md);
+}
+.v-card.v-card--variant-outlined {
+  border-color: rgb(15 23 42 / 8%);
+  box-shadow: var(--ss-shadow-sm);
+}
+.v-card.v-card--variant-outlined:hover {
+  box-shadow: var(--ss-shadow-md);
+}
+
+/* App bars and navigation. */
+.v-app-bar.v-toolbar--flat {
+  box-shadow: 0 1px 0 rgb(15 23 42 / 6%);
+}
+.v-navigation-drawer .v-list-subheader {
+  font-size: 0.72rem;
+  padding-top: 14px;
+  min-height: 32px;
+}
+.v-navigation-drawer .v-list-item {
+  margin-bottom: 2px;
+  font-weight: 500;
+}
+.v-navigation-drawer .v-list-item--active {
+  font-weight: 600;
+}
+.v-navigation-drawer .v-list-item--active .v-list-item__prepend > .v-icon {
+  color: rgb(var(--v-theme-primary));
+}
+
+/* Tables read more easily with softer row rules. */
+.v-table > .v-table__wrapper > table > tbody > tr > td,
+.v-table > .v-table__wrapper > table > thead > tr > th {
+  border-bottom-color: rgb(15 23 42 / 6%);
+}
+
+/* Empty states and alerts. */
+.v-alert {
+  border-radius: 14px;
+}
+
+/* Student app bar: a soft brand wash so the top of every page has some colour. */
+.app-bar.v-toolbar {
+  background: linear-gradient(90deg, rgb(var(--v-theme-primary), 0.09), rgb(var(--v-theme-surface)) 55%) !important;
+}
+
+/* Active navigation item: a clear tinted pill with a brand-coloured icon and label. */
+.v-navigation-drawer .v-list-item--active {
+  background: rgb(var(--v-theme-primary), 0.12) !important;
+  color: rgb(var(--v-theme-primary)) !important;
+}
+.v-navigation-drawer .v-list-item--active .v-list-item-title {
+  color: rgb(var(--v-theme-primary));
+}
