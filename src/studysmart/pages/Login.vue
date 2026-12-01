@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import AuthShell from '../layout/AuthShell.vue'
 import { studySmartAdminApi } from '../api/studySmartAdminApi'
 import { errorMessage, studySmartSession } from '../api/client'
 
 const router = useRouter()
 const email = ref('')
 const password = ref('')
+const showPassword = ref(false)
 const loading = ref(false)
 const error = ref('')
 
@@ -26,25 +28,51 @@ const submit = async () => {
     error.value = errorMessage(e)
   } finally {
     loading.value = false
+    password.value = ''
   }
 }
 </script>
 
 <template>
-  <v-container class="fill-height" fluid>
-    <v-row justify="center" align="center">
-      <v-col cols="12" sm="8" md="4">
-        <v-card class="pa-6" rounded="lg" elevation="2">
-          <v-card-title class="text-h5 px-0">StudySmart admin</v-card-title>
-          <v-card-subtitle class="px-0 mb-4">Content managers and administrators sign in here.</v-card-subtitle>
-          <v-alert v-if="error" type="error" variant="tonal" class="mb-4">{{ error }}</v-alert>
-          <v-form @submit.prevent="submit">
-            <v-text-field v-model="email" label="Email" type="email" autocomplete="username" required />
-            <v-text-field v-model="password" label="Password" type="password" autocomplete="current-password" required />
-            <v-btn type="submit" block color="primary" size="large" :loading="loading">Sign in</v-btn>
-          </v-form>
-        </v-card>
-      </v-col>
-    </v-row>
-  </v-container>
+  <AuthShell>
+    <div class="sa-admin-eyebrow">Administrator access</div>
+    <div class="sa-admin-heading">
+      <h2>Welcome back</h2>
+      <p>Enter your administrator credentials to continue.</p>
+    </div>
+
+    <v-alert v-if="error" type="error" variant="tonal" density="comfortable" class="mb-4" role="alert" icon="ri-error-warning-line">{{ error }}</v-alert>
+
+    <v-form :disabled="loading" @submit.prevent="submit">
+      <v-text-field
+        v-model.trim="email"
+        label="Email address"
+        type="email"
+        name="email"
+        autocomplete="username"
+        inputmode="email"
+        autofocus
+        variant="outlined"
+        prepend-inner-icon="ri-mail-line"
+        hide-details="auto"
+        class="mb-4"
+      />
+      <v-text-field
+        v-model="password"
+        label="Password"
+        name="password"
+        autocomplete="current-password"
+        :type="showPassword ? 'text' : 'password'"
+        variant="outlined"
+        prepend-inner-icon="ri-lock-password-line"
+        :append-inner-icon="showPassword ? 'ri-eye-off-line' : 'ri-eye-line'"
+        hide-details="auto"
+        class="mb-6"
+        @click:append-inner="showPassword = !showPassword"
+      />
+      <v-btn block color="primary" size="large" type="submit" :loading="loading" :disabled="loading" append-icon="ri-arrow-right-line">
+        Sign in
+      </v-btn>
+    </v-form>
+  </AuthShell>
 </template>
