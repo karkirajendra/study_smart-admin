@@ -192,5 +192,5 @@ export const studySmartAdminApi = {
     http.post<{ url: string; expires_in_minutes: number }>(`/admin/students/${id}/sign-in-link`),
 
   // Students
-  students: (page = 1) => http.get<Paginated<StudentRow>>('/admin/students', { params: { page } }),
+  students: (params: { page?: number; per_page?: number; q?: string } = {}) => http.get<Paginated<StudentRow>>('/admin/students', { params }),
 }
