@@ -1,60 +1,104 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { studySmartAdminApi } from '../api/studySmartAdminApi'
 import { errorMessage } from '../api/client'
 import type { MailLogRow } from '../api/types'
+import type { DataHeader } from '@/components/DataTable.vue'
+import { useFeedback } from '../composables/useFeedback'
 
+/** Mail log: filter panel (status, template, recipient) and the shared table. Failed rows show their error. */
+const { notify } = useFeedback()
 const rows = ref<MailLogRow[]>([])
-const status = ref<string | null>(null)
-const error = ref('')
 const loading = ref(false)
-const colour: Record<string, string> = { queued: 'default', sent: 'success', failed: 'error' }
+const filter = reactive({ status: null as string | null, template: null as string | null, q: '' })
+const statusColour: Record<string, string> = { queued: 'default', sent: 'success', failed: 'error' }
+
+const headers: DataHeader[] = [
+  { key: 'created_at', title: 'When', sortable: true, width: '170px' },
+  { key: 'template_key', title: 'Email', sortable: true },
+  { key: 'recipient', title: 'Recipient', sortable: true },
+  { key: 'status', title: 'Status', sortable: true, width: '120px' },
+  { key: 'attempts', title: 'Attempts', align: 'end', width: '100px' },
+  { key: 'error', title: 'Error' },
+]
 
 const load = async () => {
   loading.value = true
-  error.value = ''
   try {
-    rows.value = (await studySmartAdminApi.mailLogs(status.value ?? undefined)).data
+    rows.value = (await studySmartAdminApi.mailLogs(filter.status ?? undefined)).data
   } catch (e) {
-    error.value = errorMessage(e)
+    notify(errorMessage(e), 'error')
   } finally {
     loading.value = false
   }
 }
 
+const templates = computed(() => [...new Set(rows.value.map(r => r.template_key))].sort())
+
+/** Rows after the template and recipient filters (status is applied on the server). */
+const filtered = computed(() => rows.value
+  .filter(r => !filter.template || r.template_key === filter.template)
+  .filter(r => !filter.q || r.recipient.toLowerCase().includes(filter.q.toLowerCase()))
+  .map(r => ({
+    id: r.id,
+    created_at: new Date(r.created_at).toLocaleString(),
+    template_key: r.template_key,
+    recipient: r.recipient,
+    status: r.status,
+    attempts: r.attempts,
+    error: r.error ?? '—',
+  })))
+
+const applyStatus = (value: string | null) => { filter.status = value; load() }
+const reset = () => { filter.template = null; filter.q = ''; applyStatus(null) }
+
 onMounted(load)
-watch(status, load)
 </script>
 
 <template>
   <div>
-    <div class="d-flex flex-wrap align-center mb-4 ga-2">
-      <h1 class="text-h5">Mail log</h1>
-      <v-spacer />
-      <v-btn-toggle v-model="status" mandatory density="comfortable" variant="outlined">
-        <v-btn :value="null">All</v-btn>
-        <v-btn value="queued">Queued</v-btn>
-        <v-btn value="sent">Sent</v-btn>
-        <v-btn value="failed">Failed</v-btn>
-      </v-btn-toggle>
+    <div class="d-flex flex-wrap align-center ga-3 mb-2">
+      <div>
+        <h1 class="text-h5 font-weight-bold">Mail log</h1>
+        <p class="text-body-2 text-medium-emphasis mb-0">Every email the system has queued or sent. Failed emails show the reason.</p>
+      </div>
     </div>
-    <p class="text-body-2 text-medium-emphasis mb-4">Every transactional email, with its delivery status. Failed sends are retried automatically before being marked failed.</p>
-    <v-alert v-if="error" type="error" variant="tonal" class="mb-4">{{ error }}</v-alert>
-    <v-card rounded="lg" variant="outlined">
-      <v-table density="comfortable" :height="undefined">
-        <thead><tr><th>When</th><th>Template</th><th>Recipient</th><th>Status</th><th class="text-right">Attempts</th><th>Error</th></tr></thead>
-        <tbody>
-          <tr v-for="r in rows" :key="r.id">
-            <td class="text-no-wrap">{{ new Date(r.created_at).toLocaleString() }}</td>
-            <td><code>{{ r.template_key }}</code></td>
-            <td>{{ r.recipient }}</td>
-            <td><v-chip size="small" variant="tonal" :color="colour[r.status]">{{ r.status }}</v-chip></td>
-            <td class="text-right">{{ r.attempts }}</td>
-            <td class="text-body-2">{{ r.error ?? '' }}</td>
-          </tr>
-          <tr v-if="!loading && rows.length === 0"><td colspan="6" class="text-medium-emphasis">No emails in this view.</td></tr>
-        </tbody>
-      </v-table>
+
+    <v-card rounded="xl" variant="flat" border class="mt-5">
+      <div class="pa-4">
+        <SearchFilterPanel>
+          <v-row dense class="pt-2">
+            <v-col cols="12" md="3">
+              <v-select
+                :model-value="filter.status"
+                :items="[{ title: 'All statuses', value: null }, { title: 'Queued', value: 'queued' }, { title: 'Sent', value: 'sent' }, { title: 'Failed', value: 'failed' }]"
+                label="Status"
+                variant="outlined"
+                density="comfortable"
+                @update:model-value="(v: string | null) => applyStatus(v)"
+              />
+            </v-col>
+            <v-col cols="12" md="3">
+              <v-select v-model="filter.template" :items="templates" label="Email type" clearable variant="outlined" density="comfortable" />
+            </v-col>
+            <v-col cols="12" md="4">
+              <v-text-field v-model="filter.q" label="Recipient" placeholder="Search by email address" clearable variant="outlined" density="comfortable" prepend-inner-icon="ri-search-line" />
+            </v-col>
+            <v-col cols="12" md="2" class="d-flex align-center ga-2">
+              <v-btn variant="text" class="text-none" block @click="reset">Reset</v-btn>
+            </v-col>
+          </v-row>
+        </SearchFilterPanel>
+      </div>
+
+      <DataTable :headers="headers" :items="filtered" :loading="loading" empty-text="No emails match these filters">
+        <template #cell.status="{ value }">
+          <v-chip size="small" :color="statusColour[String(value)]" variant="tonal" class="text-capitalize">{{ value }}</v-chip>
+        </template>
+        <template #cell.error="{ value }">
+          <span :class="value === '—' ? 'text-medium-emphasis' : 'text-error'">{{ value }}</span>
+        </template>
+      </DataTable>
     </v-card>
   </div>
 </template>

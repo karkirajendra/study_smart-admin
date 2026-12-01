@@ -1,8 +1,10 @@
-import { reactive } from 'vue'
+import { useConfirm } from '@/composable/useConfirmDialogBox'
+import { showErrorMsg, showInfo, showSuccess } from '@/composable/useSnotify'
 
 /**
- * App-wide feedback: a snackbar for confirmations ("Saved", "Deleted") and a confirm dialog that returns a promise,
- * so pages can write `if (await confirm({...})) ...` instead of window.confirm.
+ * Toasts and confirmations for the admin, using the same libraries as the consultancy admin:
+ * vue3-notification (toasts) and vue3-confirm-dialog-box (confirm dialogs).
+ * Call it in a component's setup, then use notify() and confirm() anywhere in that component.
  */
 interface ConfirmOptions {
   title: string
@@ -11,31 +13,25 @@ interface ConfirmOptions {
   color?: string
 }
 
-const state = reactive({
-  snack: { show: false, text: '', color: 'success' as string },
-  confirm: { show: false, title: '', text: '', confirmText: 'Confirm', color: 'error' as string },
-})
-
-let resolver: ((value: boolean) => void) | null = null
-
 export function useFeedback() {
+  const confirmDialog = useConfirm()
+
   const notify = (text: string, color: 'success' | 'error' | 'info' | 'warning' = 'success') => {
-    state.snack = { show: true, text, color }
+    if (color === 'error') showErrorMsg(text)
+    else if (color === 'info' || color === 'warning') showInfo(text)
+    else showSuccess(text)
   }
 
-  const confirm = (options: ConfirmOptions) =>
-    new Promise<boolean>((resolve) => {
-      // A dialog that is still open is answered "no" before the new one opens.
-      resolver?.(false)
-      resolver = resolve
-      Object.assign(state.confirm, { show: true, title: options.title, text: options.text ?? '', confirmText: options.confirmText ?? 'Confirm', color: options.color ?? 'error' })
+  const confirm = async (options: ConfirmOptions): Promise<boolean> => {
+    if (!confirmDialog) return false
+    const result = await confirmDialog({
+      title: options.title,
+      message: options.text ?? 'Are you sure?',
+      button: { yes: options.confirmText ?? 'Confirm', no: 'Cancel' },
     })
 
-  const answer = (value: boolean) => {
-    state.confirm.show = false
-    resolver?.(value)
-    resolver = null
+    return result.confirmed === true
   }
 
-  return { state, notify, confirm, answer }
+  return { notify, confirm }
 }

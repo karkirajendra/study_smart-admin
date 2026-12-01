@@ -40,15 +40,30 @@ importers:
       destr:
         specifier: ^2.0.5
         version: 2.0.5
+      flatpickr:
+        specifier: ^4.6.13
+        version: 4.6.13
+      nepali-date-converter:
+        specifier: ^3.4.2
+        version: 3.4.2
       remixicon:
         specifier: ^4.9.1
         version: 4.9.1
       vue:
         specifier: ^3.5.43
         version: 3.5.46(typescript@5.9.3)
+      vue-flatpickr-component:
+        specifier: ^12.0.0
+        version: 12.0.0(vue@3.5.46(typescript@5.9.3))
       vue-router:
         specifier: ^5.3.1
         version: 5.5.3(@vue/compiler-sfc@3.5.46)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(sass@1.108.2))(vue@3.5.46(typescript@5.9.3))
+      vue3-confirm-dialog-box:
+        specifier: ^1.1.4
+        version: 1.1.4(vue@3.5.46(typescript@5.9.3))
+      vue3-notification:
+        specifier: 0.0.5
+        version: 0.0.5(typescript@5.9.3)
       vuetify:
         specifier: 4.2.4
         version: 4.2.4(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vite-plugin-vuetify@2.1.3)(vue@3.5.46(typescript@5.9.3))
@@ -1311,6 +1326,9 @@ packages:
     resolution: {integrity: sha512-f7ccFPK3SXFHpx15UIGyRJ/FJQctuKZ0zVuN3frBo4HnK3cay9VEW0R6yPYFHC0AgqhukPzKjq22t5DmAyqGyw==}
     engines: {node: '>=16'}
 
+  flatpickr@4.6.13:
+    resolution: {integrity: sha512-97PMG/aywoYpB4IvbvUJi0RQi8vearvU0oov1WW3k0WZPBMrTQVqekSX5CjSG/M4Q3i6A/0FKXC7RyAoAUUSPw==}
+
   flatted@3.4.4:
     resolution: {integrity: sha512-5+ybhBZANEJxaH3X5evAFatUxLfEHSr7n6kYJ+1Qd0mUqr4eu9gIf6GDbWHf8RJijHrjjO8G+la14SlL2SeS1Q==}
 
@@ -1722,6 +1740,9 @@ packages:
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
 
+  mitt@3.0.0:
+    resolution: {integrity: sha512-7dX2/10ITVyqh4aOSVI9gdape+t9l2/8QxHrFmUXu4EEUpdlxl6RudZUPZoc+zuY2hk1j7XxVroIVIan/pD/SQ==}
+
   mlly@1.8.2:
     resolution: {integrity: sha512-d+ObxMQFmbt10sretNDytwt85VrbkhhUA/JBGm1MPaWJ65Cl4wOgLaB1NYvJSZ0Ef03MMEU/0xpPMXUIQ29UfA==}
 
@@ -1757,6 +1778,10 @@ packages:
 
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
+
+  nepali-date-converter@3.4.2:
+    resolution: {integrity: sha512-PB1xewtM/TTVMSpJCdNHcYYQkZhRk1GY2bKlU3jlJ9ViRuwDpTuGpkiUM0kWdoKQBuuvNkbroAcuI1p9/2sC6Q==}
+    engines: {node: '>=6.0.0'}
 
   node-addon-api@7.1.1:
     resolution: {integrity: sha512-5m3bsyrjFWE1xf7nz7YXdN4udnVtXK6/Yfgn5qnahL6bCkf2yKt4k3nuTKAtT4r3IG8JNR2ncsIMdZuAzJjHQQ==}
@@ -2286,6 +2311,12 @@ packages:
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
 
+  vue-flatpickr-component@12.0.0:
+    resolution: {integrity: sha512-CJ5jrgTaeD66Z4mjEocSTAdB/n6IGSlUICwdBanpyCI8hswq5rwXvEYQ5IKA3K3uVjP5pBlY9Rg6o3xoszTPpA==}
+    engines: {node: '>=14.13.0'}
+    peerDependencies:
+      vue: ^3.2.0
+
   vue-router@5.5.3:
     resolution: {integrity: sha512-F3uyE2siuOC8QLxR3YAdqtxTEgLM/+rc0Fvej7/DVo6YTY5RgLBQpm1+fYP26ITjD3Fg5rDWuzBKxIB6rjlt1w==}
     peerDependencies:
@@ -2309,6 +2340,14 @@ packages:
     hasBin: true
     peerDependencies:
       typescript: '>=5.0.0'
+
+  vue3-confirm-dialog-box@1.1.4:
+    resolution: {integrity: sha512-iGBQC6ilEAGR7Wk4CR7c/gzV4tO/SmyyQu+doaXI6p+d/vYOWGY6s5EgdUxIlvUHzzfPaIF+Cjx46fnFxlGu2g==}
+    peerDependencies:
+      vue: ^3.3.0
+
+  vue3-notification@0.0.5:
+    resolution: {integrity: sha512-m1Qop3nsc5jjpmFkaIKHcmlQXpInrShYycWauTaWTCiFiMSLToUB8D3ao21fMBcbxIC3CLU/KTQuwXmP2UIt6w==}
 
   vue@3.5.46:
     resolution: {integrity: sha512-0kW5CgfjMPBqmH158049SaE1muufp+K/ZyrwvSEwrwYky6QB7zL2y8kXfruneKb9O12eh0xAJL6CVSpzb9o0Kg==}
@@ -3565,6 +3604,8 @@ snapshots:
       flatted: 3.4.4
       keyv: 4.5.4
 
+  flatpickr@4.6.13: {}
+
   flatted@3.4.4: {}
 
   follow-redirects@1.16.3(debug@4.4.3(supports-color@7.2.0)):
@@ -3953,6 +3994,8 @@ snapshots:
 
   minimist@1.2.8: {}
 
+  mitt@3.0.0: {}
+
   mlly@1.8.2:
     dependencies:
       acorn: 8.19.0
@@ -3976,6 +4019,8 @@ snapshots:
     optional: true
 
   natural-compare@1.4.0: {}
+
+  nepali-date-converter@3.4.2: {}
 
   node-addon-api@7.1.1:
     optional: true
@@ -4603,6 +4648,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  vue-flatpickr-component@12.0.0(vue@3.5.46(typescript@5.9.3)):
+    dependencies:
+      flatpickr: 4.6.13
+      vue: 3.5.46(typescript@5.9.3)
+
   vue-router@5.5.3(@vue/compiler-sfc@3.5.46)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(sass@1.108.2))(vue@3.5.46(typescript@5.9.3)):
     dependencies:
       '@vue-macros/common': 3.1.4(vue@3.5.46(typescript@5.9.3))
@@ -4641,6 +4691,17 @@ snapshots:
       '@volar/typescript': 2.4.28(typescript@5.9.3)
       '@vue/language-core': 3.3.11
       typescript: 5.9.3
+
+  vue3-confirm-dialog-box@1.1.4(vue@3.5.46(typescript@5.9.3)):
+    dependencies:
+      vue: 3.5.46(typescript@5.9.3)
+
+  vue3-notification@0.0.5(typescript@5.9.3):
+    dependencies:
+      mitt: 3.0.0
+      vue: 3.5.46(typescript@5.9.3)
+    transitivePeerDependencies:
+      - typescript
 
   vue@3.5.46(typescript@5.9.3):
     dependencies:

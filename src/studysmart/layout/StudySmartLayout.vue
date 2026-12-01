@@ -4,7 +4,6 @@ import { useRouter, useRoute } from 'vue-router'
 import { useTheme } from 'vuetify'
 import { studySmartAdminApi } from '../api/studySmartAdminApi'
 import { studySmartSession } from '../api/client'
-import FeedbackHost from '../components/FeedbackHost.vue'
 
 /**
  * Admin shell, structured like the consultancy admin: a sticky top bar (menu toggle, breadcrumb, theme, account),
@@ -220,7 +219,6 @@ const logout = async () => {
       </footer>
     </v-main>
 
-    <FeedbackHost />
   </v-layout>
 </template>
 

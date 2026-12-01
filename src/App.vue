@@ -4,4 +4,7 @@
 
 <template>
   <RouterView />
+  <!-- Global toast and confirm dialog, as in the consultancy admin -->
+  <Vue3ConfirmDialogBox />
+  <Vue3Notify />
 </template>

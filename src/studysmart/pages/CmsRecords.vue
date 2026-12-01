@@ -5,6 +5,9 @@ import { studySmartAdminApi } from '../api/studySmartAdminApi'
 import { errorMessage } from '../api/client'
 import type { CmsField, CmsRecordRow, CmsTypeDef } from '../api/types'
 import { useFeedback } from '../composables/useFeedback'
+import type { DataHeader } from '@/components/DataTable.vue'
+import { useVuelidate } from '@vuelidate/core'
+import { rules } from '@/composable/validation/useRules'
 
 /** One screen for every CMS type. The fields come from the server's type definitions (config/studysmart_cms.php). */
 const route = useRoute()
@@ -24,6 +27,33 @@ const formError = ref('')
 const editingId = ref<number | null>(null)
 const form = reactive<Record<string, unknown>>({})
 const uploading = ref<string | null>(null)
+const serverErrors = ref<Record<string, string[]>>({})
+
+/** Date pickers: date only, or date and time (the value is sent as "YYYY-MM-DD" or "YYYY-MM-DD HH:mm"). */
+const dateConfig = { dateFormat: 'Y-m-d', altInput: true, altFormat: 'd M Y' }
+const dateTimeConfig = { enableTime: true, time_24hr: true, dateFormat: 'Y-m-d H:i', altInput: true, altFormat: 'd M Y, H:i' }
+
+/** Validation rules from the consultancy admin (composable/validation/useRules), built from the type's fields. */
+const validationRules = computed(() => {
+  const out: Record<string, Record<string, unknown>> = {}
+  for (const field of def.value?.fields ?? []) {
+    const r: Record<string, unknown> = {}
+    if (field.required) r.required = rules.required
+    if (field.type === 'url') r.url = rules.urlFormat
+    if (field.type === 'number') r.numeric = rules.numericFormat
+    out[field.key] = r
+  }
+
+  return out
+})
+const v$ = useVuelidate(validationRules, form)
+
+/** Messages for one field: local validation first, then any error the server returned for it. */
+const errorsFor = (key: string): string[] => {
+  const local = (v$.value[key]?.$errors ?? []).map((e: { $message: unknown }) => String(e.$message))
+
+  return [...local, ...(serverErrors.value[key] ?? [])]
+}
 
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase()
@@ -50,7 +80,7 @@ const load = async () => {
 /** Field value as shown in the form. Dotted keys (data.category) are read from the record's data object. */
 const readField = (r: CmsRecordRow, field: CmsField): unknown => {
   if (field.key.startsWith('data.')) return r.data?.[field.key.slice(5)] ?? null
-  if (field.key === 'published_at' && r.published_at) return r.published_at.slice(0, 16)
+  if (field.key === 'published_at' && r.published_at) return r.published_at.replace('T', ' ').slice(0, 16)
 
   return (r as unknown as Record<string, unknown>)[field.key] ?? null
 }
@@ -65,6 +95,8 @@ const resetForm = () => {
 
 const open = (r?: CmsRecordRow) => {
   formError.value = ''
+  serverErrors.value = {}
+  v$.value.$reset()
   resetForm()
   if (r) {
     editingId.value = r.id
@@ -95,8 +127,15 @@ const payload = () => {
 
 const save = async () => {
   if (!def.value) return
+  v$.value.$touch()
+  if (v$.value.$invalid) {
+    notify('Please fix the highlighted fields.', 'error')
+
+    return
+  }
   saving.value = true
   formError.value = ''
+  serverErrors.value = {}
   try {
     if (editingId.value) await studySmartAdminApi.updateContentRecord(editingId.value, payload())
     else await studySmartAdminApi.createContentRecord(typeKey.value, payload())
@@ -104,6 +143,8 @@ const save = async () => {
     dialog.value = false
     await load()
   } catch (e) {
+    const err = e as { errors?: Record<string, string[]> | null }
+    if (err.errors) serverErrors.value = err.errors
     formError.value = errorMessage(e)
   } finally {
     saving.value = false
@@ -150,6 +191,28 @@ const remove = async (r: CmsRecordRow) => {
 
 const formatDate = (value: string | null) => (value ? new Date(value).toLocaleString() : '—')
 
+/** Filter by publish status, then shape rows for the shared table. */
+const statusFilter = ref<string | null>(null)
+const listHeaders = computed<DataHeader[]>(() => [
+  { key: 'title', title: 'Title', sortable: true },
+  { key: 'status', title: 'Published', sortable: true, width: '160px' },
+  { key: 'position', title: 'Position', sortable: true, align: 'end', width: '110px' },
+  { key: 'date', title: def.value?.fields.some(f => f.key === 'published_at') ? 'Publish date' : 'Updated', sortable: true, width: '190px' },
+  { key: 'actions', title: '', align: 'end', width: '110px' },
+])
+const listItems = computed(() => filtered.value
+  .filter(r => !statusFilter.value || (statusFilter.value === 'published' ? r.is_published : !r.is_published))
+  .map(r => ({
+    id: r.id,
+    title: r.title,
+    summary: r.summary ?? '',
+    status: r.is_published ? 'published' : 'draft',
+    position: r.position,
+    date: formatDate(r.published_at ?? r.updated_at),
+    file_url: r.file_url,
+    raw: r,
+  })))
+
 watch(typeKey, () => {
   rows.value = []
   search.value = ''
@@ -175,49 +238,53 @@ onMounted(load)
 
     <v-alert v-if="error" type="error" variant="tonal" class="mb-4" closable @click:close="error = ''">{{ error }}</v-alert>
 
-    <v-card rounded="lg" variant="outlined">
-      <v-table density="comfortable">
-        <thead>
-          <tr>
-            <th>Title</th>
-            <th>Status</th>
-            <th class="text-right">Position</th>
-            <th>{{ def?.fields.some(f => f.key === 'published_at') ? 'Publish date' : 'Updated' }}</th>
-            <th class="text-right" />
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="r in filtered" :key="r.id">
-            <td>
-              <div class="font-weight-medium">{{ r.title }}</div>
-              <div v-if="r.summary" class="text-caption text-medium-emphasis text-truncate" style="max-width: 420px">{{ r.summary }}</div>
-              <div v-if="r.file_url" class="text-caption"><a :href="r.file_url" target="_blank" rel="noopener">View file</a></div>
-            </td>
-            <td>
-              <v-switch
-                :model-value="r.is_published"
-                :label="statusLabel(r)"
-                color="success"
-                density="compact"
-                hide-details
-                :aria-label="`Publish ${r.title}`"
-                @update:model-value="togglePublished(r)"
+    <v-card rounded="xl" variant="flat" border class="mt-2">
+      <div class="pa-4">
+        <SearchFilterPanel>
+          <v-row dense class="pt-2">
+            <v-col cols="12" md="6">
+              <v-text-field v-model="search" label="Search title or summary" clearable variant="outlined" density="comfortable" prepend-inner-icon="ri-search-line" />
+            </v-col>
+            <v-col cols="12" md="3">
+              <v-select
+                v-model="statusFilter"
+                :items="[{ title: 'All', value: null }, { title: 'Published', value: 'published' }, { title: 'Drafts', value: 'draft' }]"
+                label="Published"
+                variant="outlined"
+                density="comfortable"
               />
-            </td>
-            <td class="text-right">{{ r.position }}</td>
-            <td>{{ formatDate(r.published_at ?? r.updated_at) }}</td>
-            <td class="text-right text-no-wrap">
-              <v-btn icon="ri-pencil-line" variant="text" size="small" :aria-label="`Edit ${r.title}`" @click="open(r)" />
-              <v-btn icon="ri-delete-bin-line" variant="text" size="small" color="error" :aria-label="`Delete ${r.title}`" @click="remove(r)" />
-            </td>
-          </tr>
-          <tr v-if="!loading && filtered.length === 0">
-            <td colspan="5" class="text-medium-emphasis pa-6 text-center">
-              {{ rows.length === 0 ? 'Nothing here yet. Use “New” to add the first one.' : 'No items match your search.' }}
-            </td>
-          </tr>
-        </tbody>
-      </v-table>
+            </v-col>
+            <v-col cols="12" md="3" class="d-flex align-center">
+              <v-btn variant="text" class="text-none" block @click="search = ''; statusFilter = null">Reset</v-btn>
+            </v-col>
+          </v-row>
+        </SearchFilterPanel>
+      </div>
+
+      <DataTable :headers="listHeaders" :items="listItems" :loading="loading" empty-text="Nothing here yet. Use “New” to add the first one.">
+        <template #cell.title="{ item }">
+          <div class="font-weight-medium">{{ item.title }}</div>
+          <div v-if="item.summary" class="text-caption text-medium-emphasis text-truncate" style="max-width: 420px">{{ item.summary }}</div>
+          <div v-if="item.file_url" class="text-caption"><a :href="String(item.file_url)" target="_blank" rel="noopener">View file</a></div>
+        </template>
+        <template #cell.status="{ item }">
+          <v-switch
+            :model-value="item.status === 'published'"
+            :label="item.status === 'published' ? 'Published' : 'Draft'"
+            color="success"
+            density="compact"
+            hide-details
+            :aria-label="`Publish ${item.title}`"
+            @update:model-value="togglePublished(item.raw as CmsRecordRow)"
+          />
+        </template>
+        <template #cell.actions="{ item }">
+          <div class="d-flex justify-end ga-1">
+            <v-btn icon="ri-pencil-line" variant="text" size="small" :aria-label="`Edit ${item.title}`" @click="open(item.raw as CmsRecordRow)" />
+            <v-btn icon="ri-delete-bin-line" variant="text" size="small" color="error" :aria-label="`Delete ${item.title}`" @click="remove(item.raw as CmsRecordRow)" />
+          </div>
+        </template>
+      </DataTable>
     </v-card>
 
     <v-dialog v-model="dialog" max-width="720" scrollable>
@@ -232,7 +299,7 @@ onMounted(load)
               </v-col>
 
               <v-col v-else-if="field.type === 'textarea'" cols="12">
-                <v-textarea v-model="form[field.key]" :label="field.label + (field.required ? ' *' : '')" rows="4" auto-grow />
+                <v-textarea v-model="form[field.key]" :label="field.label + (field.required ? ' *' : '')" rows="4" auto-grow :error-messages="errorsFor(field.key)" />
               </v-col>
 
               <v-col v-else-if="field.type === 'select'" cols="12" sm="6">
@@ -261,11 +328,22 @@ onMounted(load)
                 <v-text-field v-model="form[field.key]" class="mt-2" label="Or paste a link" density="comfortable" variant="outlined" hide-details="auto" />
               </v-col>
 
-              <v-col v-else cols="12" :sm="field.type === 'number' || field.type === 'date' || field.type === 'datetime' ? 6 : 12">
+              <v-col v-else-if="field.type === 'date' || field.type === 'datetime'" cols="12" sm="6">
+                <AppDatePicker
+                  v-model="form[field.key]"
+                  :label="field.label + (field.required ? ' *' : '')"
+                  :config="field.type === 'datetime' ? dateTimeConfig : dateConfig"
+                  :error-messages="errorsFor(field.key)"
+                  clearable
+                />
+              </v-col>
+
+              <v-col v-else cols="12" :sm="field.type === 'number' ? 6 : 12">
                 <v-text-field
                   v-model="form[field.key]"
                   :label="field.label + (field.required ? ' *' : '')"
-                  :type="field.type === 'number' ? 'number' : field.type === 'url' ? 'url' : field.type === 'date' ? 'date' : field.type === 'datetime' ? 'datetime-local' : 'text'"
+                  :error-messages="errorsFor(field.key)"
+                  :type="field.type === 'number' ? 'number' : field.type === 'url' ? 'url' : 'text'"
                   :min="field.type === 'number' ? 0 : undefined"
                   :hint="field.key === 'published_at' ? 'Leave empty to show straight away.' : undefined"
                   persistent-hint
