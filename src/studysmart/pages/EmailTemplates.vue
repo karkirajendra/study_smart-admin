@@ -12,6 +12,18 @@ const error = ref('')
 const notice = ref('')
 const dialog = ref(false)
 const saving = ref(false)
+const preview = ref<{ subject: string; html: string } | null>(null)
+const previewing = ref(false)
+const showPreview = async () => {
+  previewing.value = true
+  try {
+    preview.value = await studySmartAdminApi.emailPreview(form.key)
+  } catch (e) {
+    error.value = errorMessage(e)
+  } finally {
+    previewing.value = false
+  }
+}
 const form = reactive({ key: '', name: '', subject: '', body: '', variables: [] as string[], is_active: true })
 
 const placeholder = (name: string) => '{' + '{' + name + '}' + '}'
@@ -25,6 +37,7 @@ const load = async () => {
 }
 
 const edit = (row: EmailTemplateRow) => {
+  preview.value = null
   Object.assign(form, { key: row.key, name: row.name, subject: row.subject, body: row.body, variables: row.variables, is_active: row.is_active })
   dialog.value = true
 }
@@ -76,7 +89,7 @@ onMounted(load)
       </v-list>
     </v-card>
 
-    <v-dialog v-model="dialog" max-width="720">
+    <v-dialog v-model="dialog" max-width="960" scrollable>
       <v-card rounded="lg">
         <v-card-title class="pa-4">{{ form.name }}</v-card-title>
         <v-card-text>
@@ -87,6 +100,15 @@ onMounted(load)
             <code v-for="v in form.variables" :key="v" class="mx-1">{{ placeholder(v) }}</code>
           </div>
           <v-switch v-model="form.is_active" label="Send this email" color="primary" hide-details />
+
+          <div class="d-flex align-center mt-6 mb-2">
+            <div class="text-subtitle-2 font-weight-bold">Preview as the student receives it</div>
+            <v-spacer />
+            <v-btn variant="tonal" color="primary" size="small" class="text-none" prepend-icon="ri-eye-line" :loading="previewing" @click="showPreview">Show preview</v-btn>
+          </div>
+          <div v-if="preview" class="preview-frame rounded-xl overflow-hidden">
+            <iframe :srcdoc="preview.html" title="Email preview" class="w-100" style="border:0;height:620px;background:#eef2ff" />
+          </div>
         </v-card-text>
         <v-card-actions class="pa-4">
           <v-spacer />

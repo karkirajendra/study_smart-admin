@@ -99,6 +99,7 @@ export const studySmartAdminApi = {
   emailTemplates: () => http.get<{ data: EmailTemplateRow[] }>('/admin/email-templates'),
   saveEmailTemplate: (key: string, payload: { subject: string; body: string; is_active: boolean }) =>
     http.put<{ data: unknown }>(`/admin/email-templates/${key}`, payload),
+  emailPreview: (key: string) => http.get<{ subject: string; html: string }>(`/admin/email-templates/${key}/preview`),
   resetEmailTemplate: (key: string) => http.delete<{ message: string }>(`/admin/email-templates/${key}`),
 
   // Staff, roles and audit (administrators)
