@@ -1,0 +1,42 @@
+import type { RouteRecordRaw } from 'vue-router'
+import { studySmartSession } from './api/client'
+
+const requireStudySmartLogin = (_to: unknown, _from: unknown, next: (to?: string | { name: string }) => void) => {
+  const user = studySmartSession.getUser()
+  if (!studySmartSession.getToken() || !user?.can_manage_content) {
+    studySmartSession.clear()
+    next({ name: 'studysmart-login' })
+
+    return
+  }
+  next()
+}
+
+/** StudySmart admin routes. Mounted at /studysmart with their own layout and login. */
+export const studySmartRoutes: RouteRecordRaw[] = [
+  {
+    path: '/studysmart/login',
+    name: 'studysmart-login',
+    component: () => import('./pages/Login.vue'),
+    meta: { title: 'StudySmart sign in' },
+  },
+  {
+    path: '/studysmart',
+    component: () => import('./layout/StudySmartLayout.vue'),
+    beforeEnter: requireStudySmartLogin,
+    children: [
+      { path: '', name: 'studysmart-overview', component: () => import('./pages/Overview.vue'), meta: { title: 'Overview' } },
+      { path: 'subjects', name: 'studysmart-subjects', component: () => import('./pages/Subjects.vue'), meta: { title: 'Subjects' } },
+      { path: 'subjects/:id', name: 'studysmart-subject', component: () => import('./pages/SubjectDetail.vue'), props: true, meta: { title: 'Subject' } },
+      { path: 'topics/:id', name: 'studysmart-topic', component: () => import('./pages/TopicDetail.vue'), props: true, meta: { title: 'Topic' } },
+      { path: 'algorithm', name: 'studysmart-algorithm', component: () => import('./pages/AlgorithmConfigs.vue'), meta: { title: 'Algorithm configuration' } },
+      { path: 'students', name: 'studysmart-students', component: () => import('./pages/Students.vue'), meta: { title: 'Students' } },
+      { path: 'emails', name: 'studysmart-emails', component: () => import('./pages/EmailTemplates.vue'), meta: { title: 'Email templates' } },
+      { path: 'cms', name: 'studysmart-cms', component: () => import('./pages/CmsPages.vue'), meta: { title: 'CMS pages' } },
+      { path: 'mail-log', name: 'studysmart-mail-log', component: () => import('./pages/MailLogs.vue'), meta: { title: 'Mail log' } },
+      { path: 'settings', name: 'studysmart-settings', component: () => import('./pages/SiteSettings.vue'), meta: { title: 'Site settings' } },
+      { path: 'faqs', name: 'studysmart-faqs', component: () => import('./pages/Faqs.vue'), meta: { title: 'FAQs' } },
+      { path: 'testimonials', name: 'studysmart-testimonials', component: () => import('./pages/Testimonials.vue'), meta: { title: 'Testimonials' } },
+    ],
+  },
+]

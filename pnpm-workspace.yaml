@@ -1,0 +1,30 @@
+packages:
+  - .
+
+allowBuilds:
+  '@firebase/util': true
+  '@parcel/watcher': true
+  esbuild: true
+  protobufjs: true
+  unrs-resolver: true
+  vue-demi: true
+
+allowedDeprecatedVersions:
+  lodash.isequal: "4.5.0"
+  whatwg-encoding: "3.1.1"
+
+onlyBuiltDependencies:
+  - "@firebase/util"
+  - "@parcel/watcher"
+  - esbuild
+  - protobufjs
+  - unrs-resolver
+  - vue-demi
+
+overrides:
+  "@grpc/grpc-js@<1.13.6": "^1.14.5"
+  follow-redirects: ">=1.16.1"
+  zod: ">=4.6.6"
+  undici: ">=8.12.2"
+  re2js: ">=2.8.7"
+  "@vitest/mocker": ">=4.1.12 <5.0.0"
